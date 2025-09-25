@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduExam - Multi-Student Online Examination System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 EduExam</h1>
+            <p>Multi-Student Online Examination System</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Login Section -->
+            <div id="loginSection" class="login-section">
+                <div class="login-tabs">
+                    <button class="tab-btn active" onclick="switchTab('student')">Student Login</button>
+                    <button class="tab-btn" onclick="switchTab('admin')">Admin Login</button>
+                </div>
+
+                <div id="studentLogin">
+                    <form class="login-form">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="studentName" placeholder="Enter your full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Student ID</label>
+                            <input type="text" id="studentId" placeholder="Enter your student ID (e.g., C001, HTML001)" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="studentPassword" placeholder="Enter your password" required>
+                        </div>
+                        <button type="button" class="btn" onclick="loginStudent()">Login</button>
+                        <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px; border-left: 4px solid #17a2b8;">
+                            <small style="color: #666;">
+                                <strong>🆔 Sample Login Credentials:</strong><br>
+                                • C Programming: C001 / c123<br>
+                                • C++: CPP001 / cpp123<br>
+                                • HTML: HTML001 / html123<br>
+                                • CSS: CSS001 / css123<br>
+                                • JavaScript: JS001 / js123<br>
+                                <em>Click "Need Help?" button below for all credentials</em>
+                            </small>
+                        </div>
+                        <button type="button" class="btn" onclick="showLoginHelp()" style="background: #6c757d; margin-top: 10px; padding: 8px 20px; font-size: 14px;">📋 Need Help? Show All Credentials</button>
+                    </form>
+                </div>
+
+                <div id="adminLogin" style="display: none;">
+                    <form class="login-form">
+                        <div class="form-group">
+                            <label>Admin Username</label>
+                            <input type="text" id="adminUsername" placeholder="Enter admin username" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="adminPassword" placeholder="Enter admin password" required>
+                        </div>
+                        <button type="button" class="btn" onclick="loginAdmin()">Admin Dashboard</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Exam Selection Section -->
+            <div id="examSelection" class="dashboard exam-selection">
+                <div class="dashboard-header">
+                    <div class="welcome-text">
+                        <h2 id="studentWelcome">Select Your Exam</h2>
+                        <p>Choose the exam you want to take</p>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+
+                <!-- Camera Setup Section -->
+                <div class="camera-section">
+                    <h3>📹 Camera Verification Required</h3>
+                    <p>For exam integrity, your camera must be enabled throughout the exam.</p>
+                    
+                    <div id="cameraStatus" class="camera-status warning">
+                        <strong>⚠️ Camera Not Enabled</strong><br>
+                        Please enable your camera to proceed with the exam.
+                    </div>
+
+                    <div class="camera-container">
+                        <video id="cameraPreview" autoplay muted playsinline style="display: none;"></video>
+                        <div id="cameraPlaceholder" style="width: 300px; height: 200px; background: #ddd; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #666;">
+                            <span>📹 Camera Preview</span>
+                        </div>
+                    </div>
+
+                    <div class="camera-controls">
+                        <button class="btn" id="enableCameraBtn" onclick="enableCamera()">📹 Enable Camera</button>
+                        <button class="btn" id="testCameraBtn" onclick="testCamera()" style="background: #17a2b8; display: none;">🔍 Test Camera</button>
+                        <button class="btn" id="stopCameraBtn" onclick="stopCamera()" style="background: #e74c3c; display: none;">⏹️ Stop Camera</button>
+                    </div>
+                </div>
+
+                <div class="stats-container">
+                    <h3 style="text-align: center; margin-bottom: 20px; color: #667eea;">📊 Available Exams Overview</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h4 id="totalExamsCount">0</h4>
+                            <p>Total Exams</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4 id="totalQuestionsCount">0</h4>
+                            <p>Total Questions</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4 id="avgQuestionsCount">0</h4>
+                            <p>Avg per Exam</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="examGrid" class="exam-grid">
+                    <!-- Exam cards will be loaded here -->
+                </div>
+
+                <div class="start-exam-section">
+                    <div id="examStartWarning" class="camera-status error" style="display: none;">
+                        <strong>🚫 Camera Required</strong><br>
+                        You must enable your camera before starting any exam.
+                    </div>
+                    <p style="margin-bottom: 20px; color: #666;">Select an exam above and click start to begin</p>
+                    <button class="btn" id="startSelectedExam" onclick="startSelectedExam()" disabled>Start Selected Exam</button>
+                </div>
+            </div>
+
+            <!-- Admin Dashboard -->
+            <div id="adminDashboard" class="dashboard">
+                <div class="dashboard-header">
+                    <div class="welcome-text">
+                        <h2>Admin Dashboard</h2>
+                        <p>Manage questions and monitor exams</p>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+
+                <div class="stats-container">
+                    <h3 style="text-align: center; margin-bottom: 20px; color: #667eea;">📈 Programming Question Bank Statistics</h3>
+                    <div class="stats-grid" id="adminStatsGrid">
+                        <div class="stat-card">
+                            <h4 id="adminTotalQuestions">0</h4>
+                            <p>Total Questions</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-controls">
+                    <div class="question-form">
+                        <h3>📝 Add New Question</h3>
+                        <input type="text" id="questionText" placeholder="Enter question text" maxlength="500">
+                        <input type="text" id="option1" placeholder="Option A">
+                        <input type="text" id="option2" placeholder="Option B">
+                        <input type="text" id="option3" placeholder="Option C">
+                        <input type="text" id="option4" placeholder="Option D">
+                        <select id="correctAnswer">
+                            <option value="">Select Correct Answer</option>
+                            <option value="0">Option A</option>
+                            <option value="1">Option B</option>
+                            <option value="2">Option C</option>
+                            <option value="3">Option D</option>
+                        </select>
+                        <select id="questionCategory">
+                            <option value="C Programming">C Programming</option>
+                            <option value="C++">C++</option>
+                            <option value="HTML">HTML</option>
+                            <option value="CSS">CSS</option>
+                            <option value="JavaScript">JavaScript</option>
+                        </select>
+                        <button type="button" class="btn" onclick="addQuestion()">Add Question</button>
+                    </div>
+
+                    <div class="questions-list">
+                        <h3>📚 Questions Bank (<span id="questionsCount">0</span> questions)</h3>
+                        <div id="questionsList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Exam -->
+            <div id="studentExam" class="dashboard">
+                <div class="dashboard-header">
+                    <div class="welcome-text">
+                        <h2 id="examTitle">Current Exam</h2>
+                        <p>Answer all questions carefully</p>
+                    </div>
+                    <button class="logout-btn" onclick="exitExam()">Exit Exam</button>
+                </div>
+
+                <!-- Proctoring Alert -->
+                <div id="proctoringAlert" class="proctoring-alert">
+                    <span id="alertMessage">🚨 WARNING: Please look at the screen and don't leave the exam!</span>
+                </div>
+
+                <!-- Live Monitoring -->
+                <div class="exam-monitoring">
+                    <video id="monitoringCamera" class="monitoring-video" autoplay muted playsinline></video>
+                    <div style="text-align: center;">
+                        <small>📹 Monitoring Active</small><br>
+                        <small id="violations">Violations: 0</small>
+                    </div>
+                </div>
+
+                <div class="exam-stats">
+                    <div class="stat-item">
+                        <h3 id="currentQuestionNum">1</h3>
+                        <p>Question</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3 id="totalQuestions">0</h3>
+                        <p>Total Questions</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3 id="timeRemaining">30:00</h3>
+                        <p>Time Left</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3 id="answeredCount">0</h3>
+                        <p>Answered</p>
+                    </div>
+                </div>
+
+                <div class="question-container">
+                    <div class="question-number" id="questionNumber">Question 1 of 10</div>
+                    <div class="question-text" id="currentQuestion">Loading question...</div>
+                    <div class="options" id="questionOptions">
+                        <!-- Options will be loaded here -->
+                    </div>
+                </div>
+
+                <div class="exam-navigation">
+                    <button class="btn" onclick="previousQuestion()" id="prevBtn">⬅️ Previous</button>
+                    <button class="btn" onclick="nextQuestion()" id="nextBtn">Next ➡️</button>
+                    <button class="btn" onclick="submitExam()" id="submitBtn" style="display: none; background: #27ae60;">🎯 Submit Exam</button>
+                </div>
+            </div>
+
+            <!-- Results & Certificate Section -->
+            <div id="resultSection" class="dashboard">
+                <div class="dashboard-header">
+                    <div class="welcome-text">
+                        <h2>📊 Exam Results & Certificate</h2>
+                        <p>Your performance analysis and achievement certificate</p>
+                    </div>
+                    <button class="logout-btn" onclick="backToExamSelection()">Back to Exams</button>
+                </div>
+
+                <!-- Performance Report -->
+                <div class="report-section">
+                    <div class="report-header">
+                        <h2 style="color: #667eea;">📈 Performance Report</h2>
+                        <p style="color: #666;">Detailed analysis of your exam performance</p>
+                    </div>
+
+                    <div class="result-card">
+                        <h2 id="scorePercentage">85%</h2>
+                        <p>Exam Completed Successfully!</p>
+                    </div>
+
+                    <div class="performance-metrics">
+                        <div class="metric-card">
+                            <div class="metric-value" id="correctAnswers">8</div>
+                            <div class="metric-label">✅ Correct Answers</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value" id="incorrectAnswers">2</div>
+                            <div class="metric-label">❌ Incorrect Answers</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value" id="attemptedQuestions">10</div>
+                            <div class="metric-label">📝 Questions Attempted</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value" id="timeSpentMetric">25:30</div>
+                            <div class="metric-label">⏱️ Time Spent</div>
+                        </div>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+
+                    <div style="background: #f8f9fa; padding: 25px; border-radius: 15px; margin: 30px 0;">
+                        <h4 style="color: #667eea; margin-bottom: 15px;">📋 Performance Summary</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div>
+                                <p><strong>Subject:</strong> <span id="examSubject">Programming</span></p>
+                                <p><strong>Questions Attempted:</strong> <span id="attemptedCount">10</span> out of <span id="totalQuestionsCount">10</span></p>
+                                <p><strong>Time Taken:</strong> <span id="timeTaken">25:30</span></p>
+                            </div>
+                            <div>
+                                <p><strong>Accuracy Rate:</strong> <span id="accuracyRate">80%</span></p>
+                                <p><strong>Overall Score:</strong> <span id="overallScore">85%</span></p>
+                                <p><strong>Grade:</strong> <span id="gradeEarned">A</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Certificate Section -->
+                <div class="certificate-container" id="certificateContainer">
+                    <div class="certificate">
+                        <div class="iso-badge">
+                            <div style="font-size: 8px; margin-bottom: 2px;">2012-2024</div>
+                            <div style="font-size: 7px; font-weight: normal;">ISO</div>
+                            <div style="font-size: 7px; font-weight: normal;">9001:2015</div>
+                            <div style="font-size: 6px; margin-top: 2px;">Excellence Certificate</div>
+                        </div>
+
+                        <div class="certificate-header">
+                            <h1 class="certificate-title">Certificate</h1>
+                            <p class="certificate-subtitle">This Institute Is ISO Certified</p>
+                            <div class="institute-logo">IT</div>
+                        </div>
+
+                        <div style="text-align: center; margin: 20px 0;">
+                            <h2 style="color: #c41e3a; font-size: 2.5rem; margin: 10px 0; font-family: 'Times New Roman', serif;">
+                                IT<span style="color: #ff6b35;">C</span>orner<span style="font-size: 1rem; vertical-align: super;">TM</span>
+                            </h2>
+                            <p style="color: #666; font-style: italic; margin: 5px 0;">....towards technology</p>
+                        </div>
+
+                        <div class="certificate-content" style="text-align: left; margin: 30px 0; line-height: 1.8;">
+                            <p style="font-size: 1rem; color: #333; margin: 20px 0; text-align: center;">
+                                This Is Certify That Mr./Ms./Mrs. <strong id="certificateStudentName" style="color: #000; text-decoration: underline; font-size: 1.1rem;">Student Name</strong>
+                            </p>
+                            
+                            <p style="font-size: 1rem; color: #333; margin: 20px 0; text-align: center;" >
+                                Has Completed a Course on <strong id="certificateExamSubject" style="color: #000; text-decoration: underline;">FULLSTACK WEB DEVELOPMENT</strong> in the Year
+                            </p>
+                            
+                            <p style="font-size: 1rem; color: #333; margin: 20px 0; text-align: center;">
+                                <span id="certificateYear">2025-26</span> & Cleared <strong>"ITCORNER CERTIFICATION EXAM"</strong> With Grade <strong id="certificateGrade" style="color: #c41e3a;">B+</strong>
+                            </p>
+                            
+                            <p style="font-size: 1rem; color: #333; margin: 20px 0; text-align: center;">
+                                From <strong>ITCORNER</strong>.
+                            </p>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 50px;">
+                            <div style="text-align: left;">
+                                <p style="margin-bottom: 5px;"><strong id="certificateDate">19 JULY 2025</strong></p>
+                                <p style="font-size: 14px; color: #666;">DATE</p>
+                            </div>
+                            
+                            <div style="text-align: center;">
+                                <div style="width: 150px; height: 2px; background: #c41e3a; margin-bottom: 10px;"></div>
+                                <p style="font-size: 14px; color: #666; margin: 0;"><strong>HARISH R. TAWARE</strong></p>
+                                <p style="font-size: 12px; color: #666;">(AUTHORISED SIGN)</p>
+                            </div>
+                            
+                            <div style="text-align: right;">
+                                <p style="margin-bottom: 5px;"><strong>Reg. No. <span id="certificateId">ITC2024T</span></strong></p>
+                            </div>
+                        </div>
+
+                        <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 12px; color: #666;">
+                            Grading: B : 35% to 64%, B+ : 65% to 74%, A: 75% to 84 %, A+ : 85% to 100%
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Download Section -->
+                <div class="download-section">
+                    <h3 style="margin-bottom: 20px; color: #667eea;">💾 Download Your Certificate</h3>
+                    <p style="margin-bottom: 20px; color: #666;">Save your achievement certificate for your records</p>
+                    
+                    <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                        <button class="btn" onclick="downloadCertificate()" style="background: #27ae60;">
+                            📄 Download Certificate (PDF)
+                        </button>
+                        <button class="btn" onclick="printCertificate()" style="background: #3498db;">
+                            🖨️ Print Certificate
+                        </button>
+                        <button class="btn" onclick="shareCertificate()" style="background: #e67e22;">
+                            📤 Share Certificate
+                        </button>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button class="btn" onclick="backToExamSelection()" style="margin-right: 10px;">📋 Take Another Exam</button>
+                        <button class="btn" onclick="logout()" style="background: #e74c3c;">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js">
+        
+    </script>
+</body>
+</html>
